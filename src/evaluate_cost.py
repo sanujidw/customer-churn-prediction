@@ -1,20 +1,22 @@
-import pandas as pd
 from sklearn.metrics import confusion_matrix
-import pickle
-from preprocess import preprocess_data
-from sklearn.model_selection import train_test_split
 
-df = pd.read_csv("data/churn.csv")
-X, y = preprocess_data(df)
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-
-model = pickle.load(open("churn_model.pkl", "rb"))
-y_pred = model.predict(X_test)
-
-TN, FP, FN, TP = confusion_matrix(y_test, y_pred).ravel()
-
-cost = (FN * 500) + (FP * 50)
-print("Total Business Cost: $", cost)
+def calculate_business_cost(y_true, y_pred, fp_cost=50, fn_cost=500):
+    """
+    Calculates the total business cost based on the confusion matrix.
+    
+    Arguments:
+    y_true -- Actual values (0 or 1)
+    y_pred -- Predicted values (0 or 1)
+    fp_cost -- Cost of a False Positive (Retention cost, e.g., $50 discount)
+    fn_cost -- Cost of a False Negative (Lost Customer value, e.g., $500 LTV)
+    
+    Returns:
+    total_cost -- The calculated financial loss
+    cm -- The confusion matrix
+    """
+    cm = confusion_matrix(y_true, y_pred)
+    tn, fp, fn, tp = cm.ravel()
+    
+    total_cost = (fp * fp_cost) + (fn * fn_cost)
+    
+    return total_cost, cm
